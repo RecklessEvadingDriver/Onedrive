@@ -15,11 +15,13 @@ class OneDriveUploader:
     SCOPE = ['https://graph.microsoft.com/.default']
     GRAPH_API_ENDPOINT = 'https://graph.microsoft.com/v1.0'
     
-    def __init__(self, client_id: str, client_secret: str, tenant_id: str = 'common'):
+    def __init__(self, client_id: str, client_secret: Optional[str] = None, 
+                 tenant_id: str = 'common', chunk_size: int = 10485760):
         """Initialize OneDrive uploader with credentials"""
         self.client_id = client_id
         self.client_secret = client_secret
         self.tenant_id = tenant_id
+        self.chunk_size = chunk_size
         self.access_token = None
         self.token_file = 'token.json'
         
@@ -141,17 +143,16 @@ class OneDriveUploader:
         upload_url = response.json()['uploadUrl']
         
         # Upload file in chunks
-        chunk_size = 10 * 1024 * 1024  # 10MB chunks
         file_size = os.path.getsize(file_path)
         
         with open(file_path, 'rb') as f:
             chunk_number = 0
             while True:
-                chunk_data = f.read(chunk_size)
+                chunk_data = f.read(self.chunk_size)
                 if not chunk_data:
                     break
                 
-                start_byte = chunk_number * chunk_size
+                start_byte = chunk_number * self.chunk_size
                 end_byte = start_byte + len(chunk_data) - 1
                 
                 chunk_headers = {

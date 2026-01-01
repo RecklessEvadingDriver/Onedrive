@@ -16,19 +16,23 @@ from onedrive_handler import OneDriveUploader
 class LeechBot:
     """Main bot controller for leeching and uploading videos"""
     
+    REQUIRED_CONFIG_FIELDS = ['client_id']
+    
     def __init__(self, config_path: str = 'config.json'):
         """Initialize the leech bot with configuration"""
         self.config = self._load_config(config_path)
         
         # Initialize components
         self.leecher = VideoLeecher(
-            download_path=self.config.get('download_path', './downloads')
+            download_path=self.config.get('download_path', './downloads'),
+            format_string=self.config.get('format_string')
         )
         
         self.uploader = OneDriveUploader(
             client_id=self.config.get('client_id'),
             client_secret=self.config.get('client_secret'),
-            tenant_id=self.config.get('tenant_id', 'common')
+            tenant_id=self.config.get('tenant_id', 'common'),
+            chunk_size=self.config.get('chunk_size', 10485760)
         )
     
     def _load_config(self, config_path: str) -> dict:
@@ -47,8 +51,7 @@ class LeechBot:
             with open(config_path, 'r') as f:
                 config = json.load(f)
             
-            required_fields = ['client_id']
-            missing_fields = [field for field in required_fields if not config.get(field)]
+            missing_fields = [field for field in self.REQUIRED_CONFIG_FIELDS if not config.get(field)]
             
             if missing_fields:
                 print(f"✗ Missing required configuration fields: {', '.join(missing_fields)}")

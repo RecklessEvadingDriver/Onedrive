@@ -10,9 +10,12 @@ from typing import Optional, Dict
 class VideoLeecher:
     """Download videos from various sources"""
     
-    def __init__(self, download_path: str = './downloads'):
+    DEFAULT_FORMAT = 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best'
+    
+    def __init__(self, download_path: str = './downloads', format_string: Optional[str] = None):
         """Initialize video leecher"""
         self.download_path = download_path
+        self.format_string = format_string or self.DEFAULT_FORMAT
         os.makedirs(download_path, exist_ok=True)
     
     def download_video(self, url: str, output_filename: Optional[str] = None) -> Optional[str]:
@@ -31,7 +34,7 @@ class VideoLeecher:
         # Configure yt-dlp options
         ydl_opts = {
             'outtmpl': os.path.join(self.download_path, '%(title)s.%(ext)s'),
-            'format': 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
+            'format': self.format_string,
             'merge_output_format': 'mp4',
             'quiet': False,
             'no_warnings': False,
